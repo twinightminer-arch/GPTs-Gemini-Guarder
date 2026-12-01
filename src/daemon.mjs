@@ -99,6 +99,7 @@ export class GPTDaddyDaemon {
       case 'vocabSave': return this.vocabulary.save(payload?.text);
       case 'vocabList': return this.vocabulary.list();
       case 'vocabUpdate': return this.vocabulary.update(payload?.id,payload?.revision,payload?.changes||{});
+      case 'geminiOpen': return this.openGemini(payload);
       case 'geminiDock': return this.geminiDock('attach',payload);
       case 'geminiMove': return this.geminiDock('move',payload);
       case 'geminiDetach': return this.geminiDock('detach',payload);
@@ -122,6 +123,18 @@ export class GPTDaddyDaemon {
       case 'remove': return this.remove();
       default: throw new Error('Unknown desktop control action');
     }
+  }
+
+  async openGemini(geometry) {
+    let saved;
+    try { saved = JSON.parse(readFileSync(join(this.dataRoot, 'gemini-dock.json'), 'utf8').replace(/^\uFEFF/, '')); }
+    catch {}
+    if (saved?.child && saved.parent && ['x', 'y', 'width', 'height'].every(key => saved[key] === geometry?.[key])) {
+      try { return await this.geminiWindow('show'); }
+      catch {}
+    }
+    await this.geminiDock(saved?.child ? 'move' : 'attach', geometry);
+    return this.geminiWindow('show');
   }
 
   async geminiDock(action,payload={}) {

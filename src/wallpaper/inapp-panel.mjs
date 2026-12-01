@@ -126,13 +126,7 @@ function installInappPanel(iconUrl) {
     if(geminiBusy || panel.hidden || $('[data-view="home"]').hidden)return;
     geminiBusy=true;
     try {
-      if (geminiDocked) {
-        await request('geminiMove', geminiGeometry());
-        await request('geminiShow');
-      } else {
-        await request('geminiDock', geminiGeometry());
-        await request('geminiShow');
-      }
+      await request('geminiOpen', geminiGeometry());
       geminiDocked=true;
       $('[data-gemini-status]').textContent='真实 Gemini 网页已连接';
     } catch(error) {

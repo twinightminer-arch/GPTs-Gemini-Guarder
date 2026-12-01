@@ -6,7 +6,7 @@
 
 **壁纸 · 划词翻译 · 生词本 · 面板内真实 Gemini——官方 Codex Windows 桌面端的全能伴侣**
 
-![version](https://img.shields.io/badge/version-0.1.0-5A72D9) ![platform](https://img.shields.io/badge/platform-Windows-blue) ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-green) ![agents](https://img.shields.io/badge/built%20by-Codex%20%2B%20WorkBuddy-orange)
+![version](https://img.shields.io/badge/version-0.1.1-5A72D9) ![platform](https://img.shields.io/badge/platform-Windows-blue) ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-green) ![agents](https://img.shields.io/badge/built%20by-Codex%20%2B%20WorkBuddy-orange)
 
 </div>
 
@@ -70,7 +70,7 @@ WorkBuddy 的 GPTDaddy 相关贡献已按旧版流程图补回：9 月 30 日的
 
 ---
 
-## 当前能力（0.1.0）
+## 当前能力（0.1.1）
 
 - **Gemini 栏**：面板内嵌 Chrome 打开的真实 Gemini 网页，沿用浏览器登录状态，不依赖收费 API；停靠、拖出、全屏状态经 Win32 精确管理，绝不生成任务栏图标
 - **壁纸引擎**：发现并导入 Wallpaper Engine 项目与本地媒体，CDP 注入 Codex 主页面，媒体缓存带来「瞬间切换」，冻结检测 + 有界恢复
@@ -107,3 +107,9 @@ AGPL-3.0-or-later，见 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`。
 - [dsh-plugin-wallpaper-engine-codex](https://github.com/JonathandNidhog/dsh-plugin-wallpaper-engine-codex)（MIT）
 
 本项目独立于上述仓库、OpenAI 与 Google，并非 Google 或 OpenAI 的官方产品。Gemini 名称与图标用于如实标识本插件与 Gemini 之间的真实互操作关系，属描述性与致敬性使用，相关商标归其各自所有者。
+
+## 0.1.1
+
+修复 Codex tooltip 深色背景与自定义文字颜色冲突；提示背景和文字跟随输入框配色。
+
+[安装包、便携版与完整源码](https://github.com/twinightminer-arch/GPTs-Gemini-Guarder/releases/tag/gpts-gemini-guarder-v0.1.1)。

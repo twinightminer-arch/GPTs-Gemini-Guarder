@@ -126,7 +126,7 @@ async function installWallpaperHost(initialConfig) {
           value: element.style.getPropertyValue('color'),
           priority: element.style.getPropertyPriority('color'),
         });
-        element.style.setProperty('color', color, 'important');
+        element.style.setProperty('color', element.closest('[role="tooltip"]') && document.documentElement.hasAttribute('data-gptdaddy-composer-color') ? 'var(--gptdaddy-composer-ink)' : color, 'important');
         element.setAttribute('data-gptdaddy-chrome', '');
       }
     }
@@ -166,8 +166,19 @@ async function installWallpaperHost(initialConfig) {
   const style = document.createElement('style');
   style.id = STYLE_ID;
   style.textContent = `
+    html[data-gptdaddy-composer-color] [role="tooltip"],
+    html[data-gptdaddy-composer-color] [role="tooltip"] [class*="surface-"] {
+      background-color: var(--gptdaddy-composer-surface) !important;
+      color: var(--gptdaddy-composer-ink) !important;
+    }
+    html[data-gptdaddy-composer-color] [role="tooltip"] * {
+      color: var(--gptdaddy-composer-ink) !important;
+    }
     html, body, #root { background: transparent !important; }
     body > #root { position: relative !important; z-index: 1 !important; }
+    #root [data-app-shell-frame][data-app-shell-page-surface] {
+      background-image: none !important;
+    }
     body > div:has(webview[data-browser-sidebar-page-storage-id]) {
       z-index: 2 !important;
     }
@@ -198,6 +209,7 @@ async function installWallpaperHost(initialConfig) {
       backdrop-filter: blur(var(--gptdaddy-panel-blur, 0px)) !important;
     }
     #root [class*="MainContentTopFade"],
+    #root [data-app-shell-frame] [class*="bg-[image:var(--app-shell-content-fade,"],
     #root main .bg-gradient-to-t.from-surface {
       background-image: none !important;
     }
