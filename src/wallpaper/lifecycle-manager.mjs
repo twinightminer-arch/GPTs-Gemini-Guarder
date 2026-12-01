@@ -164,7 +164,8 @@ export class WallpaperLifecycleManager {
     const registered = await entry.client.call('Page.addScriptToEvaluateOnNewDocument', { source });
     entry.scriptId = registered.identifier;
     if (!this.config || generation !== this.applyGeneration) return;
-    await entry.client.call('Runtime.evaluate', { expression: source, awaitPromise: true, returnByValue: true });
+    const installed = await entry.client.call('Runtime.evaluate', { expression: source, awaitPromise: true, returnByValue: true });
+    if (installed.exceptionDetails) throw new Error(installed.exceptionDetails.exception?.description || installed.exceptionDetails.text || 'Wallpaper panel injection failed');
     if (videoPath && generation === this.applyGeneration) await this.#streamVideo(entry, videoPath, sourceToken, generation);
   }
 

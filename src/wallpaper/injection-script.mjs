@@ -10,7 +10,7 @@ async function installWallpaperHost(initialConfig) {
   if (window[GLOBAL_KEY]?.version === CONTROLLER_VERSION) {
     return window[GLOBAL_KEY].configure(initialConfig);
   }
-  window[GLOBAL_KEY]?.remove?.();
+  await window[GLOBAL_KEY]?.remove?.();
   delete window[GLOBAL_KEY];
 
   const state = {
@@ -680,8 +680,8 @@ async function installWallpaperHost(initialConfig) {
         sourceChanges: state.sourceChanges,
       };
     },
-    remove() {
-      window.__gptDaddyRemovePanel?.();
+    async remove() {
+      await window.__gptDaddyRemovePanel?.();
       clearInterval(watchdog);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       bodyObserver?.disconnect();
@@ -723,7 +723,7 @@ async function installWallpaperHost(initialConfig) {
 }
 
 export function buildInjectionScript(config) {
-  return `(${installWallpaperHost.toString()})(${JSON.stringify(config)});${buildInappPanelScript()};${buildSelectionScript()}`;
+  return `(async () => { await (${installWallpaperHost.toString()})(${JSON.stringify(config)});${buildInappPanelScript()};${buildSelectionScript()} })()`;
 }
 
 export const SNAPSHOT_EXPRESSION = 'window.__gptDaddyWallpaperControllerV1?.snapshot?.() ?? null';
