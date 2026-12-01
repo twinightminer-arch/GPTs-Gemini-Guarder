@@ -1,4 +1,4 @@
-#ifndef AppVersion
+﻿#ifndef AppVersion
   #error AppVersion must be passed by the build script
 #endif
 
@@ -25,6 +25,7 @@ RestartApplications=no
 Name: desktopicon; Description: "创建 GPTDaddy 控制面板桌面快捷方式"; GroupDescription: "附加快捷方式："; Flags: unchecked
 
 [Files]
+Source: "..\scripts\prepare-upgrade.ps1"; Flags: dontcopy
 Source: "..\dist\runtime-v{#AppVersion}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
@@ -51,11 +52,19 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ActualDir, ExpectedDir: String;
+  ExitCode: Integer;
 begin
   ActualDir := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
   ExpectedDir := RemoveBackslashUnlessRoot(GetStableInstallDir(''));
   if CompareText(ActualDir, ExpectedDir) <> 0 then
     Result := 'Refusing to install GPTDaddy outside the stable per-user directory: ' + ExpectedDir
-  else
-    Result := '';
+  else begin
+    ExtractTemporaryFile('prepare-upgrade.ps1');
+    if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+      '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ExpandConstant('{tmp}\prepare-upgrade.ps1') + '" -InstallDir "' + ExpectedDir + '"',
+      '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then
+      Result := 'Could not prepare GPTDaddy upgrade.'
+    else if ExitCode <> 0 then Result := 'GPTDaddy upgrade preparation failed.'
+    else Result := '';
+  end;
 end;

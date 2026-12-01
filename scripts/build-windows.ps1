@@ -10,12 +10,13 @@ if (-not (Test-Path -LiteralPath $esbuild)) { throw 'Run npm ci before building'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $out 'public') -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $out 'scripts') -Force | Out-Null
+# Browser installers are serialized with Function.toString(). Syntax/identifier minification can hoist shared helpers outside that scope.
 $mainOut = Join-Path $out 'main.mjs'
 $workerOut = Join-Path $out 'catalog-worker.mjs'
 $windowOut = Join-Path $out 'gemini-window.exe'
-& $esbuild (Join-Path $root 'src\cli.mjs') --bundle --platform=node --format=esm --target=node22 --minify "--outfile=$mainOut"
+& $esbuild (Join-Path $root 'src\cli.mjs') --bundle --platform=node --format=esm --target=node22 "--outfile=$mainOut"
 if ($LASTEXITCODE -ne 0) { throw 'Main bundle failed' }
-& $esbuild (Join-Path $root 'src\wallpaper\catalog-worker.mjs') --bundle --platform=node --format=esm --target=node22 --minify "--outfile=$workerOut"
+& $esbuild (Join-Path $root 'src\wallpaper\catalog-worker.mjs') --bundle --platform=node --format=esm --target=node22 "--outfile=$workerOut"
 if ($LASTEXITCODE -ne 0) { throw 'Catalog worker bundle failed' }
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $compiler)) { throw 'Windows C# compiler is unavailable' }

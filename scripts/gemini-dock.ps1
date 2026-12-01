@@ -1,4 +1,4 @@
-param(
+﻿param(
   [ValidateSet('attach','move','detach')][string]$Action,
   [int]$ParentWidth = 0,
   [int]$X = 0, [int]$Y = 0, [int]$Width = 0, [int]$Height = 0
@@ -69,8 +69,8 @@ if($Action -eq 'move'){
   if(Test-Path -LiteralPath $statePath){
     $state=Get-Content -LiteralPath $statePath -Raw|ConvertFrom-Json
     $child=[IntPtr][long]$state.child
-    if([DockWin]::IsWindow($child)){
-      if([DockWin]::GetParent($child) -ne [IntPtr][long]$state.parent){@{moved=$false;independent=$true}|ConvertTo-Json -Compress;exit 0}
+    if([DockWin]::IsWindow($child) -and [DockWin]::IsWindow([IntPtr][long]$state.parent)){
+      if([DockWin]::GetParent($child) -ne [IntPtr][long]$state.parent){throw 'Gemini window is detached; attach is required'}
       $state.x=$X;$state.y=$Y;$state.width=$Width;$state.height=$Height
       $state|ConvertTo-Json -Compress|Set-Content -LiteralPath $statePath -Encoding UTF8
       if(-not[DockWin]::IsWindowVisible($child)){@{moved=$true;deferred=$true}|ConvertTo-Json -Compress;exit 0}

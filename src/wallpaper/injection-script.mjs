@@ -3,7 +3,7 @@ import { buildSelectionScript } from './selection-menu.mjs';
 
 async function installWallpaperHost(initialConfig) {
   const GLOBAL_KEY = '__gptDaddyWallpaperControllerV1';
-  const CONTROLLER_VERSION = String(initialConfig.pluginVersion || 'development');
+  const CONTROLLER_VERSION = String(initialConfig.pluginVersion || 'development') + ':surfaces-4';
   const HOST_ID = 'gptdaddy-wallpaper-host';
   const STYLE_ID = 'gptdaddy-wallpaper-style';
 
@@ -126,7 +126,7 @@ async function installWallpaperHost(initialConfig) {
           value: element.style.getPropertyValue('color'),
           priority: element.style.getPropertyPriority('color'),
         });
-        element.style.setProperty('color', element.closest('[role="tooltip"]') && document.documentElement.hasAttribute('data-gptdaddy-composer-color') ? 'var(--gptdaddy-composer-ink)' : color, 'important');
+        element.style.setProperty('color', element.closest('[role="tooltip"], [data-native-menu-surface], [popover] > [class*="surface-"]') && document.documentElement.hasAttribute('data-gptdaddy-composer-color') ? 'var(--gptdaddy-composer-ink)' : color, 'important');
         element.setAttribute('data-gptdaddy-chrome', '');
       }
     }
@@ -174,6 +174,24 @@ async function installWallpaperHost(initialConfig) {
     html[data-gptdaddy-composer-color] [role="tooltip"] * {
       color: var(--gptdaddy-composer-ink) !important;
     }
+    html[data-gptdaddy-composer-color] [class*="suggestionMenu-"]:has([data-mention-list-scroll-area]) {
+      background: var(--gptdaddy-composer-surface) !important;
+      --suggestion-menu-header-background: var(--gptdaddy-composer-surface);
+      color: var(--gptdaddy-composer-ink) !important;
+    }
+    html[data-gptdaddy-composer-color] [class*="suggestionMenu-"] :is(span,button,div) {
+      color: var(--gptdaddy-composer-ink) !important;
+    }
+    /* Native popovers render outside React routes; keep their surface opaque. */
+    html[data-gptdaddy-composer-color] :is([data-native-menu-surface], [popover] > [class*="surface-"], [role="dialog"][popover] > [class*="surface-"]) {
+      background: var(--gptdaddy-composer-surface) !important;
+      color: var(--gptdaddy-composer-ink) !important;
+      --color-surface-elevated-secondary: var(--gptdaddy-composer-surface);
+      --color-text-primary: var(--gptdaddy-composer-ink);
+    }
+    html[data-gptdaddy-composer-color] :is([data-native-menu-surface], [popover] > [class*="surface-"]) :is(div,span,button,p,label) {
+      color: var(--gptdaddy-composer-ink) !important;
+    }
     html, body, #root { background: transparent !important; }
     body > #root { position: relative !important; z-index: 1 !important; }
     #root [data-app-shell-frame][data-app-shell-page-surface] {
@@ -185,7 +203,7 @@ async function installWallpaperHost(initialConfig) {
     main, aside, [role="navigation"], [role="main"],
     [class*="bg-surface"], [class*="bg-elevated"] {
       background-color: rgb(var(--gptdaddy-surface-rgb, 248 250 253) / var(--gptdaddy-panel-opacity, .1)) !important;
-      backdrop-filter: blur(var(--gptdaddy-panel-blur, 0px)) !important;
+      backdrop-filter: none !important;
     }
     #root main {
       background-color: transparent !important;
@@ -336,6 +354,21 @@ async function installWallpaperHost(initialConfig) {
     html[data-gptdaddy-composer-color] #root [class~="group/profile-section"] [class*="_showcaseEmptyState_"] :is(div, span, p, button, label),
     html[data-gptdaddy-composer-color] body [data-gptdaddy-profile-editor] [class^="_surface_"] :is(div, span, p, button, label) {
       color: var(--gptdaddy-composer-ink) !important;
+      text-shadow: none !important;
+    }
+    /* Settings sticky headings have their own white fading pseudo-element. */
+    #root [class~="group/settings"] [class~="sticky"][class~="bg-surface"] {
+      background: transparent !important;
+      backdrop-filter: none !important;
+    }
+    #root [class~="group/settings"] [class~="sticky"][class~="bg-surface"]::after {
+      background: none !important;
+    }
+    #root [class~="group/settings"],
+    #root [class~="group/settings"] [class*="bg-surface"] {
+      backdrop-filter: none !important;
+    }
+    #root [class~="group/settings"] :is(p, label, h1, h2, h3, span) {
       text-shadow: none !important;
     }
     #${HOST_ID} { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: #090b0f; }

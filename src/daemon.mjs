@@ -133,7 +133,11 @@ export class GPTDaddyDaemon {
       try { return await this.geminiWindow('show'); }
       catch {}
     }
-    await this.geminiDock(saved?.child ? 'move' : 'attach', geometry);
+    try { await this.geminiDock(saved?.child ? 'move' : 'attach', geometry); }
+    catch (error) {
+      if (!saved?.child) throw error;
+      await this.geminiDock('attach', geometry);
+    }
     return this.geminiWindow('show');
   }
 

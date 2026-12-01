@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -176,6 +176,7 @@ internal static class GeminiWindow {
             if (state == null || !IsWindow(state.Child)) return 3;
             if (args[0] == "hide") { File.WriteAllText(VisibilityPath, "0"); if (GetParent(state.Child) == state.Parent) ShowWindow(state.Child, SW_HIDE); return 0; }
             if (args[0] == "show") {
+                if (!IsWindow(state.Parent) || GetParent(state.Child) != state.Parent) return 6;
                 EnsureNoTaskbar(state);
                 File.WriteAllText(VisibilityPath, "1");
                 if (GetParent(state.Child) == state.Parent) {
