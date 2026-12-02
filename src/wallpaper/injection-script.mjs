@@ -209,6 +209,12 @@ async function installWallpaperHost(initialConfig) {
       background-color: transparent !important;
       backdrop-filter: none !important;
     }
+    /* Bot embedded messaging lives in the main renderer, outside old thread-scroll-container. */
+    #root .messaging-root.messaging-embedded,
+    #root .messaging-root.messaging-embedded > .thread-pane {
+      background: transparent !important;
+      backdrop-filter: none !important;
+    }
     #root [class*="ComposerLayoutRoot"] {
       backdrop-filter: none !important;
       box-shadow: none !important;
