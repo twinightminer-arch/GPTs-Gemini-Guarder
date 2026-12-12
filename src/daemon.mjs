@@ -14,13 +14,18 @@ import { WallpaperLifecycleManager } from './wallpaper/lifecycle-manager.mjs';
 import { createControlServer } from './server/control-server.mjs';
 import { VocabularyStore } from './vocabulary/store.mjs';
 
-const ALLOWED_SETTINGS = new Set(['opacity', 'scrimOpacity', 'blurPx', 'fit', 'zoom', 'positionX', 'positionY', 'muted', 'volume', 'fontColor', 'composerBackgroundColor']);
+const ALLOWED_SETTINGS = new Set(['opacity', 'renameDialogOpacity', 'scrimOpacity', 'blurPx', 'fit', 'zoom', 'positionX', 'positionY', 'muted', 'volume', 'fontColor', 'composerBackgroundColor']);
 const APP_VERSION = manifest.version;
 const execFileAsync = promisify(execFile);
 
 export function normalizeSettings(input = {}) {
   const output = {};
   for (const [key, value] of Object.entries(input)) if (ALLOWED_SETTINGS.has(key)) output[key] = value;
+  if ('renameDialogOpacity' in output) {
+    const value = Number(output.renameDialogOpacity);
+    if (!Number.isFinite(value)) throw new Error('Invalid rename dialog opacity');
+    output.renameDialogOpacity = Math.max(0, Math.min(1, value));
+  }
   if ('opacity' in output) output.opacity = Math.max(0, Math.min(1, Number(output.opacity)));
   if ('scrimOpacity' in output) output.scrimOpacity = Math.max(0, Math.min(1, Number(output.scrimOpacity)));
   if ('blurPx' in output) output.blurPx = Math.max(0, Math.min(100, Number(output.blurPx)));

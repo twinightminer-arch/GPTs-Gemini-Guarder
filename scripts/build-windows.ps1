@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $manifest = Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
 $version = [string]$manifest.version
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid package version' }
+if ($version -notmatch '^\d+\.\d+\.\d+(?:\.\d+)?$') { throw 'Invalid package version' }
 $out = Join-Path $root "dist\runtime-v$version"
 $esbuild = Join-Path $root 'node_modules\.bin\esbuild.cmd'
 $node = (Get-Command node.exe -ErrorAction Stop).Source

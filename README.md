@@ -6,7 +6,7 @@
 
 **壁纸 · 划词翻译 · 生词本 · 面板内真实 Gemini——官方 Codex Windows 桌面端的全能伴侣**
 
-![version](https://img.shields.io/badge/version-0.1.3-5A72D9) ![platform](https://img.shields.io/badge/platform-Windows-blue) ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-green) ![agents](https://img.shields.io/badge/built%20by-Codex%20%2B%20WorkBuddy-orange)
+![version](https://img.shields.io/badge/version-0.1.4-5A72D9) ![platform](https://img.shields.io/badge/platform-Windows-blue) ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later-green) ![agents](https://img.shields.io/badge/built%20by-Codex%20%2B%20WorkBuddy-orange)
 
 </div>
 
@@ -95,7 +95,7 @@ npm run doctor
 npm start         # daemon 打印带随机 token 的本地控制面板 URL
 ```
 
-Windows 打包：`npm ci` → `scripts/build-windows.ps1` → `scripts/package-portable.ps1` → `scripts/build-installer.ps1`（需 Inno Setup 6；本地视频导入需 `ffmpeg`/`ffprobe` 在 PATH）。`dist/runtime-v0.2.1/` 内含可直接部署的运行时产物（`node.exe` 属 Node.js 官方发行物，请自备 Node >= 22）。
+Windows 打包：`npm ci` → `scripts/build-windows.ps1` → `scripts/package-portable.ps1` → `scripts/build-installer.ps1`（需 Inno Setup 6；本地视频导入需 `ffmpeg`/`ffprobe` 在 PATH）。`dist/runtime-v0.1.4/` 内含可直接部署的运行时产物（`node.exe` 属 Node.js 官方发行物，请自备 Node >= 22）。
 
 Codex 进程需要已验证的本机 CDP 连接才会显示注入式菜单与悬浮面板；Gemini 栏需要 Chrome 与用户的 Gemini 网页登录状态。
 
@@ -112,7 +112,7 @@ AGPL-3.0-or-later，见 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`。
 
 修复 Codex tooltip 深色背景与自定义文字颜色冲突；提示背景和文字跟随输入框配色。
 
-[安装包、便携版与完整源码](https://github.com/twinightminer-arch/GPTs-Gemini-Guarder/releases/tag/gpts-gemini-guarder-v0.1.1)。
+[安装包、便携版与完整源码](https://github.com/twinightminer-arch/GPTs-Gemini-Guarder/releases/tag/gpts-gemini-guarder-v0.1.4)。
 
 ## 0.1.2
 

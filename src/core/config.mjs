@@ -16,6 +16,7 @@ export function defaultState() {
       id: null,
       defaultId: null,
       opacity: 0.72,
+      renameDialogOpacity: 0.62,
       scrimOpacity: 0.2,
       blurPx: 12,
       fit: 'cover',

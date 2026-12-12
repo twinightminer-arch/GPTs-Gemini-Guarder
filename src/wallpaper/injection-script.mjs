@@ -1,9 +1,11 @@
+import { installSurfaceAdapter } from './surface-adapter.mjs';
+import { BOT_FOOTER_CSS } from './bot-footer-style.mjs';
 import { buildInappPanelScript } from './inapp-panel.mjs';
 import { buildSelectionScript } from './selection-menu.mjs';
 
-async function installWallpaperHost(initialConfig) {
+async function installWallpaperHost(initialConfig, botFooterCss, adapterFactory) {
   const GLOBAL_KEY = '__gptDaddyWallpaperControllerV1';
-  const CONTROLLER_VERSION = String(initialConfig.pluginVersion || 'development') + ':surfaces-4';
+  const CONTROLLER_VERSION = String(initialConfig.pluginVersion || 'development') + ':surfaces-prepaint-1';
   const HOST_ID = 'gptdaddy-wallpaper-host';
   const STYLE_ID = 'gptdaddy-wallpaper-style';
 
@@ -110,7 +112,7 @@ async function installWallpaperHost(initialConfig) {
     }
     chromeOriginals.clear();
   }
-  function applyChromeFontColor() {
+  function applyChromeFontColor(scope = document) {
     markSpecialSurfaces();
     const color = state.config.fontColor;
     if (typeof color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(color)) {
@@ -120,15 +122,18 @@ async function installWallpaperHost(initialConfig) {
     for (const element of chromeOriginals.keys()) {
       if (!element.isConnected) chromeOriginals.delete(element);
     }
-    for (const selector of chromeSelectors) {
-      for (const element of document.querySelectorAll(selector)) {
+    const normalizedColor = `rgb(${parseInt(color.slice(1, 3), 16)}, ${parseInt(color.slice(3, 5), 16)}, ${parseInt(color.slice(5, 7), 16)})`;
+    const selector = chromeSelectors.join(',');
+    const matches = [...scope.querySelectorAll(selector)];
+    if (scope !== document && scope.matches?.(selector)) matches.unshift(scope);
+    for (const element of matches) {
         if (!chromeOriginals.has(element)) chromeOriginals.set(element, {
           value: element.style.getPropertyValue('color'),
           priority: element.style.getPropertyPriority('color'),
         });
-        element.style.setProperty('color', element.closest('[role="tooltip"], [data-native-menu-surface], [popover] > [class*="surface-"]') && document.documentElement.hasAttribute('data-gptdaddy-composer-color') ? 'var(--gptdaddy-composer-ink)' : color, 'important');
-        element.setAttribute('data-gptdaddy-chrome', '');
-      }
+        const desired = element.closest('[role="tooltip"], [data-native-menu-surface], [popover] > [class*="surface-"]') && document.documentElement.hasAttribute('data-gptdaddy-composer-color') ? 'var(--gptdaddy-composer-ink)' : normalizedColor;
+        if (element.style.getPropertyValue('color') !== desired || element.style.getPropertyPriority('color') !== 'important') element.style.setProperty('color', desired, 'important');
+        if (!element.hasAttribute('data-gptdaddy-chrome')) element.setAttribute('data-gptdaddy-chrome', '');
     }
   }
 
@@ -155,6 +160,7 @@ async function installWallpaperHost(initialConfig) {
     for (const dialog of document.querySelectorAll('.codex-dialog')) {
       const fullAccessTitle = dialog.matches('[role="dialog"]') && /(?:完整|完全)访问权限|full access/i.test(dialog.querySelector('h2')?.textContent || '');
       dialog.toggleAttribute('data-gptdaddy-full-access-confirm', fullAccessTitle);
+      dialog.toggleAttribute('data-gptdaddy-popup-dialog', dialog.matches('[role="dialog"][aria-modal="true"]') && !!dialog.querySelector('h2') && !fullAccessTitle);
       if (dialog.textContent?.includes('编辑个人资料') && dialog.querySelector('[class^="_surface_"]')) {
         dialog.setAttribute('data-gptdaddy-profile-editor', '');
       } else {
@@ -191,6 +197,11 @@ async function installWallpaperHost(initialConfig) {
     }
     html[data-gptdaddy-composer-color] :is([data-native-menu-surface], [popover] > [class*="surface-"]) :is(div,span,button,p,label) {
       color: var(--gptdaddy-composer-ink) !important;
+    }
+    .codex-dialog[data-gptdaddy-popup-dialog] {
+      background: color-mix(in srgb, var(--gptdaddy-composer-surface, var(--color-surface-elevated-secondary, #ffffff)) var(--gptdaddy-rename-opacity, 62%), transparent) !important;
+      backdrop-filter: none !important;
+      color: var(--gptdaddy-composer-ink, inherit) !important;
     }
     html, body, #root { background: transparent !important; }
     body > #root { position: relative !important; z-index: 1 !important; }
@@ -382,6 +393,7 @@ async function installWallpaperHost(initialConfig) {
     #${HOST_ID} .gptdaddy-scrim { position: absolute; inset: 0; pointer-events: none; }
   `;
 
+  style.textContent += botFooterCss || '';
   const host = document.createElement('div');
   host.id = HOST_ID;
   host.setAttribute('aria-hidden', 'true');
@@ -438,11 +450,19 @@ async function installWallpaperHost(initialConfig) {
   bindBodyObserver();
 
   let chromeTimer = null;
-  const chromeObserver = new MutationObserver(() => {
-    if (chromeTimer) return;
+  const pendingChromeRoots = new Set();
+  const chromeObserver = new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node.nodeType === 1 && node.id !== HOST_ID && !node.id?.startsWith('gptdaddy-')) pendingChromeRoots.add(node);
+    }
+    if (chromeTimer || !pendingChromeRoots.size) return;
     chromeTimer = setTimeout(() => {
       chromeTimer = null;
-      applyChromeFontColor();
+      const roots = [...pendingChromeRoots].filter(node => node.isConnected);
+      pendingChromeRoots.clear();
+      const top = roots.filter(node => !roots.some(other => other !== node && other.contains(node)));
+      if (top.length > 24) applyChromeFontColor();
+      else for (const node of top) applyChromeFontColor(node);
     }, 120);
   });
   function bindChromeObserver() {
@@ -451,9 +471,11 @@ async function installWallpaperHost(initialConfig) {
     applyChromeFontColor();
   }
   bindChromeObserver();
+  const surfaceAdapter = adapterFactory?.();
 
   function applyVisualSettings() {
     const config = state.config;
+    document.documentElement.style.setProperty('--gptdaddy-rename-opacity', `${Math.max(0, Math.min(1, config.renameDialogOpacity ?? 0.62)) * 100}%`);
     document.documentElement.style.setProperty('--gptdaddy-panel-opacity', String(config.opacity ?? 0.72));
     document.documentElement.style.setProperty('--gptdaddy-panel-blur', `${Number(config.blurPx ?? 0)}px`);
     const composerColor = config.composerBackgroundColor;
@@ -721,6 +743,7 @@ async function installWallpaperHost(initialConfig) {
     },
     async remove() {
       await window.__gptDaddyRemovePanel?.();
+      surfaceAdapter?.remove();
       clearInterval(watchdog);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       bodyObserver?.disconnect();
@@ -733,6 +756,8 @@ async function installWallpaperHost(initialConfig) {
       for (const shell of document.querySelectorAll('[data-gptdaddy-flat-header]')) shell.removeAttribute('data-gptdaddy-flat-header');
       for (const dialog of document.querySelectorAll('[data-gptdaddy-profile-editor]')) dialog.removeAttribute('data-gptdaddy-profile-editor');
       for (const dialog of document.querySelectorAll('[data-gptdaddy-full-access-confirm]')) dialog.removeAttribute('data-gptdaddy-full-access-confirm');
+      document.documentElement.style.removeProperty('--gptdaddy-rename-opacity');
+      for (const dialog of document.querySelectorAll('[data-gptdaddy-popup-dialog]')) dialog.removeAttribute('data-gptdaddy-popup-dialog');
       for (const video of [mediaA, mediaB]) { video.pause(); video.removeAttribute('src'); video.load(); }
       for (const image of [imageA, imageB]) image.removeAttribute('src');
       for (const media of [mediaA, mediaB, imageA, imageB]) if (media.dataset.blobUrl) URL.revokeObjectURL(media.dataset.blobUrl);
@@ -762,7 +787,29 @@ async function installWallpaperHost(initialConfig) {
 }
 
 export function buildInjectionScript(config) {
-  return `(async () => { await (${installWallpaperHost.toString()})(${JSON.stringify(config)});${buildInappPanelScript()};${buildSelectionScript()} })()`;
+  // Install paint protection synchronously, before the first await or DOM-ready wait.
+  // The media host and panel require body/head and can initialize afterwards.
+  return `(() => {
+    const adapterFactory = ${installSurfaceAdapter.toString()};
+    const adapter = adapterFactory();
+    const start = async () => {
+      if (window.__gptDaddySurfaceAdapter !== adapter) return false;
+      await (${installWallpaperHost.toString()})(${JSON.stringify(config)},${JSON.stringify(BOT_FOOTER_CSS)},adapterFactory);
+      ${buildInappPanelScript()};${buildSelectionScript()}
+    };
+    if (document.head && document.body) return start();
+    return new Promise(resolve => {
+      let unregister;
+      const waiter = new MutationObserver(() => {
+        if (!document.head || !document.body) return;
+        waiter.disconnect();
+        unregister?.();
+        resolve(start());
+      });
+      waiter.observe(document, { childList: true, subtree: true });
+      unregister = adapter.onRemove(() => { waiter.disconnect(); resolve(false); });
+    });
+  })()`;
 }
 
 export const SNAPSHOT_EXPRESSION = 'window.__gptDaddyWallpaperControllerV1?.snapshot?.() ?? null';
